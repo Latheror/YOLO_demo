@@ -5,6 +5,7 @@ from collections.abc import Iterable
 import numpy as np
 import pytest
 
+import yolo_live.services.camera_service as camera_module
 from yolo_live.services.camera_service import (
     CameraNotOpenError,
     CameraOpenError,
@@ -67,6 +68,19 @@ def test_camera_service_opens_configures_and_reads() -> None:
     assert capture.properties
     service.close()
     assert capture.released
+
+
+def test_default_capture_stays_open_after_factory_returns(monkeypatch: pytest.MonkeyPatch) -> None:
+    capture = FakeCapture([np.zeros((2, 3, 3), dtype=np.uint8)])
+    monkeypatch.setattr(camera_module, "_available_windows_backends", lambda: ((123, "Test"),))
+    monkeypatch.setattr(camera_module.cv2, "VideoCapture", lambda _index, _backend: capture)
+
+    service = CameraService()
+    service.open()
+
+    assert service.is_open
+    assert not capture.released
+    service.close()
 
 
 def test_camera_service_reports_open_failure() -> None:

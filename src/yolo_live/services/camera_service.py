@@ -71,10 +71,9 @@ def _create_default_capture(camera_index: int) -> CameraCapture:
             attempts.append(backend_name)
         except Exception as error:
             attempts.append(f"{backend_name}: {error}")
-        finally:
-            if capture is not None:
-                with suppress(Exception):
-                    capture.release()
+        if capture is not None:
+            with suppress(Exception):
+                capture.release()
     backend_text = ", ".join(attempts) if attempts else "no supported Windows backend"
     raise CameraOpenError(f"Unable to open webcam at index {camera_index}; tried {backend_text}.")
 
