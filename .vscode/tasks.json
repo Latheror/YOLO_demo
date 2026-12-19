@@ -56,7 +56,7 @@
         {
             "label": "Run Application",
             "type": "shell",
-            "command": "& .\\.venv\\Scripts\\python.exe -m yolo_live.main",
+            "command": "$env:YOLO_LIVE_DEVICE = 'cuda'; & .\\.venv-cuda\\Scripts\\python.exe -m yolo_live.main",
             "options": {
                 "cwd": "${workspaceFolder}",
                 "shell": {
