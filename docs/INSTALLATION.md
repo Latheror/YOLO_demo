@@ -27,7 +27,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ## CPU installation
 
-Install the CPU PyTorch wheel first, then install the project and development tools:
+Run these commands in the fresh `.venv` created above. Install the CPU PyTorch wheel first, then install the project and development tools:
 
 ```powershell
 python -m pip install "torch>=2.14,<2.17" --index-url https://download.pytorch.org/whl/cpu
@@ -49,12 +49,17 @@ The project constrains the main dependencies to these stable release lines:
 
 The development machine exposes an NVIDIA GeForce RTX 5080 with driver 621.47. The available PyTorch CUDA index currently provides a `2.14.1+cu130` wheel for this environment.
 
-Install the CUDA wheel before installing the project:
+Create a separate environment so the verified CPU environment remains unchanged:
 
 ```powershell
+py -3.11 -m venv .venv-cuda
+.\.venv-cuda\Scripts\Activate.ps1
+python -m pip install --upgrade "pip<27"
 python -m pip install "torch==2.14.1" --index-url https://download.pytorch.org/whl/cu130
 python -m pip install -e ".[dev]"
 ```
+
+The CUDA procedure is documented for the compatible hardware but has not been executed in the current CPU-only environment. Do not install the CUDA wheel into `.venv`.
 
 CUDA support requires a compatible NVIDIA driver, a compatible PyTorch wheel and a supported GPU. At startup, the application verifies CUDA by querying the device properties and running a small tensor operation; `torch.cuda.is_available()` alone is not treated as proof that inference is usable.
 
@@ -64,6 +69,7 @@ When the PyTorch/CUDA matrix changes, use the official selector at <https://pyto
 
 ```powershell
 python -c "import torch; print(torch.__version__); print('CUDA available:', torch.cuda.is_available())"
+python -c "import torch; print('CUDA runtime:', torch.version.cuda)"
 python -m pip check
 ```
 

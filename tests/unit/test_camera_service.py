@@ -62,6 +62,7 @@ def test_camera_service_opens_configures_and_reads() -> None:
     frame = service.read()
 
     assert service.is_open
+    assert service.camera_index == 0
     assert frame.shape == (2, 3, 3)
     assert capture.properties
     service.close()
@@ -71,8 +72,28 @@ def test_camera_service_opens_configures_and_reads() -> None:
 def test_camera_service_reports_open_failure() -> None:
     service = CameraService(capture_factory=lambda _index: FakeCapture([], opened=False))
 
-    with pytest.raises(CameraOpenError, match="Unable to open webcam"):
+    with pytest.raises(CameraOpenError, match="Tried indices 0"):
         service.open()
+
+
+def test_camera_service_tries_configured_indices() -> None:
+    attempts: list[int] = []
+    capture = FakeCapture([])
+
+    def capture_factory(index: int) -> FakeCapture:
+        attempts.append(index)
+        return FakeCapture([], opened=index == 2) if index != 2 else capture
+
+    service = CameraService(
+        camera_indices=(0, 2),
+        capture_factory=capture_factory,
+    )
+
+    service.open()
+
+    assert attempts == [0, 2]
+    assert service.camera_index == 2
+    service.close()
 
 
 def test_camera_service_reports_factory_failure() -> None:

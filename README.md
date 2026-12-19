@@ -14,6 +14,7 @@ The Qt worker and desktop interface are implemented and tested. The application 
 - Optional bounding boxes and a current-frame detection list.
 - Camera and inference performance metrics.
 - CPU and CUDA device reporting.
+- Automatic camera probing across indices 0 through 3 with DirectShow and Media Foundation.
 - Automated tests without a physical webcam or GPU.
 
 ## Technology
@@ -29,13 +30,17 @@ The Qt worker and desktop interface are implemented and tested. The application 
 
 See [docs/INSTALLATION.md](docs/INSTALLATION.md) for CPU and NVIDIA CUDA installation instructions.
 
-The standard development setup is:
+For a clean CPU development environment, use:
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade "pip<27"
+python -m pip install "torch>=2.14,<2.17" --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -e ".[dev]"
 ```
+
+CUDA installation is documented separately in [docs/INSTALLATION.md](docs/INSTALLATION.md). Use a separate `.venv-cuda` environment; do not replace the CPU wheel in `.venv`.
 
 ## Development commands
 
@@ -55,6 +60,8 @@ python -m yolo_live.main
 ```
 
 The first start may download the configured YOLO model. The interface opens with the camera stopped. Use `Start` to initialize the webcam and model, adjust the confidence threshold as needed, and use `Stop` before closing the window.
+
+When starting a session, the application tries camera indices `0`, `1`, `2` and `3`. Each index is probed with DirectShow and then Media Foundation when those OpenCV backends are available. If no camera opens, the error reports the attempted indices; also check Windows camera privacy permissions and applications that may already be using the device.
 
 ## Documentation
 

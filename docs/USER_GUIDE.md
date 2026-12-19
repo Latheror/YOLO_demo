@@ -33,7 +33,7 @@ These values are emitted by the worker and updated from the UI thread. They desc
 
 ## Common errors
 
-- **Unable to open webcam**: check that the camera is connected, not used by another application and available at the configured index.
+- **Unable to open a webcam**: the application tries indices `0`, `1`, `2` and `3`. For each index it tries DirectShow and then Media Foundation when available. Check the reported indices, that the camera is connected, Windows camera privacy permissions are enabled and no other application is using the device.
 - **Unable to load YOLO model**: check the network connection on first use and verify that the model file can be downloaded or accessed.
 - **CUDA initialization failed; using CPU**: the application could not validate the CUDA runtime and automatically continues on CPU. This is a warning, not a detection failure.
 - **Frame processing failed**: stop and restart the session. If the error persists, check the camera and model installation.

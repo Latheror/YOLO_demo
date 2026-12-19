@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 
 from yolo_live.config import (
     DEFAULT_CAMERA_INDEX,
+    DEFAULT_CAMERA_INDICES,
     DEFAULT_FRAME_HEIGHT,
     DEFAULT_FRAME_WIDTH,
     DEFAULT_MODEL_NAME,
@@ -39,6 +40,7 @@ DetectionServiceFactory = Callable[[], DetectionWorkerService]
 def _create_camera_service() -> CameraService:
     return CameraService(
         camera_index=DEFAULT_CAMERA_INDEX,
+        camera_indices=DEFAULT_CAMERA_INDICES,
         frame_width=DEFAULT_FRAME_WIDTH,
         frame_height=DEFAULT_FRAME_HEIGHT,
     )
