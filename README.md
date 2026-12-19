@@ -42,6 +42,8 @@ python -m pip install -e ".[dev]"
 
 CUDA installation is documented separately in [docs/INSTALLATION.md](docs/INSTALLATION.md). Use a separate `.venv-cuda` environment; do not replace the CPU wheel in `.venv`.
 
+The verified CUDA environment uses the official `cu130` wheels `torch==2.14.1+cu130` and `torchvision==0.29.1+cu130`. Use the `install-cuda`, `verify-cuda` and `run-cuda` tasks, or the commands in the installation guide.
+
 ## Development commands
 
 ```powershell
@@ -58,6 +60,8 @@ The same commands are available through the tasks in `.vscode/tasks.json`.
 ```powershell
 python -m yolo_live.main
 ```
+
+The normal application mode is automatic: it uses CUDA after a real allocation and synchronization check, otherwise it uses CPU and displays a warning. Set `YOLO_LIVE_DEVICE=cuda` to make CUDA mandatory; initialization errors are then displayed instead of being silently downgraded to CPU.
 
 The first start may download the configured YOLO model. The interface opens with the camera stopped. Use `Start` to initialize the webcam and model, adjust the confidence threshold as needed, and use `Stop` before closing the window.
 

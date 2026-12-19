@@ -9,7 +9,7 @@ import torch
 from ultralytics import YOLO
 
 from yolo_live.config import DEFAULT_CONFIDENCE_THRESHOLD, DEFAULT_MODEL_NAME
-from yolo_live.domain.detection import ComputeDevice, Detection
+from yolo_live.domain.detection import ComputeDevice, Detection, DevicePreference
 
 
 class DetectionModel(Protocol):
@@ -68,6 +68,10 @@ class InferenceError(DetectionServiceError):
     """Raised when a frame cannot be processed or converted."""
 
 
+class DeviceInitializationError(DetectionServiceError):
+    """Raised when explicitly requested CUDA cannot be initialized."""
+
+
 def _create_yolo_model(model_name: str) -> DetectionModel:
     return _UltralyticsModelAdapter(YOLO(model_name))
 
@@ -101,12 +105,16 @@ class DetectionService:
         model_name: str = DEFAULT_MODEL_NAME,
         model_factory: ModelFactory | None = None,
         runtime: ComputeRuntime | None = None,
+        device_preference: DevicePreference = "auto",
     ) -> None:
         if not model_name.strip():
             raise ValueError("The YOLO model name cannot be empty.")
+        if device_preference not in ("auto", "cpu", "cuda"):
+            raise ValueError("The device preference must be 'auto', 'cpu' or 'cuda'.")
         self._model_name = model_name
         self._model_factory = model_factory or _create_yolo_model
         self._runtime = runtime or TorchRuntime()
+        self._device_preference = device_preference
         self._model: DetectionModel | None = None
         self._device = self._select_device()
 
@@ -156,16 +164,31 @@ class DetectionService:
             raise InferenceError(f"YOLO inference failed: {error}") from error
 
     def _select_device(self) -> ComputeDevice:
+        if self._device_preference == "cpu":
+            return ComputeDevice("cpu", "cpu", "CPU")
         try:
             if not self._runtime.cuda_available():
-                return ComputeDevice("cpu", "cpu", "CPU")
+                if self._device_preference == "cuda":
+                    raise DeviceInitializationError(
+                        "CUDA was explicitly requested, but PyTorch reports it unavailable."
+                    )
+                return ComputeDevice(
+                    "cpu",
+                    "cpu",
+                    "CPU (CUDA unavailable)",
+                    "CUDA unavailable; using CPU.",
+                )
             torch_device = "cuda:0"
             device_name = self._runtime.cuda_device_name().strip()
             if not device_name:
                 raise RuntimeError("CUDA returned an empty device name")
             self._runtime.validate_cuda(torch_device)
             return ComputeDevice("cuda", torch_device, f"CUDA: {device_name}")
+        except DeviceInitializationError:
+            raise
         except Exception as error:
+            if self._device_preference == "cuda":
+                raise DeviceInitializationError(f"CUDA initialization failed: {error}") from error
             warning = f"CUDA initialization failed; using CPU: {error}"
             return ComputeDevice("cpu", "cpu", "CPU (CUDA unavailable)", warning)
 

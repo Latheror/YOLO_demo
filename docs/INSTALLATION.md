@@ -55,21 +55,30 @@ Create a separate environment so the verified CPU environment remains unchanged:
 py -3.11 -m venv .venv-cuda
 .\.venv-cuda\Scripts\Activate.ps1
 python -m pip install --upgrade "pip<27"
-python -m pip install "torch==2.14.1" --index-url https://download.pytorch.org/whl/cu130
+python -m pip install "torch==2.14.1+cu130" "torchvision==0.29.1+cu130" --index-url https://download.pytorch.org/whl/cu130
 python -m pip install -e ".[dev]"
 ```
 
-The CUDA procedure is documented for the compatible hardware but has not been executed in the current CPU-only environment. Do not install the CUDA wheel into `.venv`.
+The application does not use audio, so `torchaudio` is intentionally not installed. Do not install the CUDA wheels into `.venv`.
 
 CUDA support requires a compatible NVIDIA driver, a compatible PyTorch wheel and a supported GPU. At startup, the application verifies CUDA by querying the device properties and running a small tensor operation; `torch.cuda.is_available()` alone is not treated as proof that inference is usable.
+
+The `run-cuda` task sets `YOLO_LIVE_DEVICE=cuda`, which makes initialization failures explicit. Without that variable, the application uses automatic selection and displays a warning when it falls back to CPU.
 
 When the PyTorch/CUDA matrix changes, use the official selector at <https://pytorch.org/get-started/locally/> and keep the selected PyTorch version within the project constraint. Do not install a CUDA wheel with a different index without checking the resulting versions.
 
 ## Verify the environment
 
 ```powershell
-python -c "import torch; print(torch.__version__); print('CUDA available:', torch.cuda.is_available())"
-python -c "import torch; print('CUDA runtime:', torch.version.cuda)"
+python -c "import torch; print(torch.__version__); print('CUDA runtime:', torch.version.cuda); print('CUDA available:', torch.cuda.is_available()); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'none')"
+python -m pip check
+```
+
+For CUDA verification, activate `.venv-cuda` and require a real synchronized operation:
+
+```powershell
+.\.venv-cuda\Scripts\Activate.ps1
+python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0)); probe=torch.tensor([2.0, 3.0], device='cuda:0'); print('CUDA tensor:', (probe * 4).sum().item()); torch.cuda.synchronize()"
 python -m pip check
 ```
 

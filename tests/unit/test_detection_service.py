@@ -9,6 +9,7 @@ import pytest
 from yolo_live.domain.detection import ComputeDevice
 from yolo_live.services.detection_service import (
     DetectionService,
+    DeviceInitializationError,
     InferenceError,
     ModelLoadError,
 )
@@ -96,6 +97,35 @@ def test_detection_service_selects_verified_cuda() -> None:
 
     assert service.device == ComputeDevice("cuda", "cuda:0", "CUDA: Test GPU")
     assert runtime.validated_devices == ["cuda:0"]
+
+
+def test_detection_service_warns_when_cuda_is_unavailable() -> None:
+    service = DetectionService(model_factory=lambda _name: FakeModel(), runtime=FakeRuntime())
+
+    assert service.device == ComputeDevice(
+        "cpu",
+        "cpu",
+        "CPU (CUDA unavailable)",
+        "CUDA unavailable; using CPU.",
+    )
+
+
+def test_detection_service_rejects_explicit_cuda_when_unavailable() -> None:
+    with pytest.raises(DeviceInitializationError, match="explicitly requested"):
+        DetectionService(
+            model_factory=lambda _name: FakeModel(),
+            runtime=FakeRuntime(),
+            device_preference="cuda",
+        )
+
+
+def test_detection_service_rejects_explicit_cuda_when_validation_fails() -> None:
+    with pytest.raises(DeviceInitializationError, match="driver error"):
+        DetectionService(
+            model_factory=lambda _name: FakeModel(),
+            runtime=FakeRuntime(available=True, validation_error=RuntimeError("driver error")),
+            device_preference="cuda",
+        )
 
 
 def test_detection_service_falls_back_with_warning_when_cuda_validation_fails() -> None:

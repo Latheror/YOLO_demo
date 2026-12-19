@@ -1,6 +1,8 @@
 """Main application window and Qt worker orchestration."""
 
 from collections.abc import Callable, Sequence
+from os import environ
+from typing import cast
 
 import numpy as np
 from PySide6.QtCore import Qt, QThread
@@ -21,7 +23,7 @@ from yolo_live.config import (
     DEFAULT_FRAME_WIDTH,
     DEFAULT_MODEL_NAME,
 )
-from yolo_live.domain.detection import Detection, PerformanceMetrics
+from yolo_live.domain.detection import Detection, DevicePreference, PerformanceMetrics
 from yolo_live.services.camera_service import CameraService
 from yolo_live.services.detection_service import DetectionService
 from yolo_live.ui.widgets.control_panel import ControlPanel
@@ -47,7 +49,11 @@ def _create_camera_service() -> CameraService:
 
 
 def _create_detection_service() -> DetectionService:
-    return DetectionService(model_name=DEFAULT_MODEL_NAME)
+    preference = environ.get("YOLO_LIVE_DEVICE", "auto").strip().lower()
+    return DetectionService(
+        model_name=DEFAULT_MODEL_NAME,
+        device_preference=cast(DevicePreference, preference),
+    )
 
 
 class MainWindow(QMainWindow):

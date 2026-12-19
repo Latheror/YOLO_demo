@@ -6,6 +6,7 @@ from numbers import Real
 from typing import Literal
 
 DeviceKind = Literal["cpu", "cuda"]
+DevicePreference = Literal["auto", "cpu", "cuda"]
 
 
 @dataclass(frozen=True, slots=True)
