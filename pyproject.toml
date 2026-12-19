@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=75,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yolo-live"
+version = "0.1.0"
+description = "Windows desktop application for live YOLO object detection."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "numpy>=2.4,<2.5",
+    "opencv-python>=5.1,<5.2",
+    "PySide6>=6.12,<6.13",
+    "torch>=2.14,<2.17",
+    "ultralytics>=8.4.249,<8.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=2,<3",
+    "pytest>=9,<10",
+    "pytest-qt>=4.5,<5",
+    "ruff>=0.17,<0.18",
+]
+
+[project.scripts]
+yolo-live = "yolo_live.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+pythonpath = ["src"]
+qt_api = "pyside6"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "SIM", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+check_untyped_defs = true
+disallow_untyped_defs = true
+explicit_package_bases = true
+files = ["src", "tests"]
+mypy_path = ["src"]
+no_implicit_optional = true
+python_version = "3.11"
+warn_unused_ignores = true

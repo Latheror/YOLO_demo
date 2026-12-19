@@ -1,0 +1,7 @@
+"""Centralized defaults for the desktop application."""
+
+DEFAULT_CAMERA_INDEX = 0
+DEFAULT_CONFIDENCE_THRESHOLD = 0.5
+DEFAULT_FRAME_HEIGHT = 720
+DEFAULT_FRAME_WIDTH = 1280
+DEFAULT_MODEL_NAME = "yolo11n.pt"
