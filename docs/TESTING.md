@@ -17,4 +17,4 @@ python -m pytest tests/integration
 
 The current suite covers the package layout, domain validation, camera lifecycle, model loading, result conversion, input validation, inference errors, CUDA fallback and the asynchronous worker lifecycle. Worker tests verify signals, confidence updates, error propagation, normal and in-flight stops, camera release and main-thread responsiveness. Tests inject fake camera/model/runtime objects, so they do not download weights or require a physical webcam or GPU.
 
-UI tests will be added with the interface implementation stage.
+UI integration tests cover initial state, controls, detection and metric rendering, error display, aspect-ratio resizing and Start/Stop/Start/close lifecycle behavior using simulated services.

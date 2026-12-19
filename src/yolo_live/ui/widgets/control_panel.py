@@ -28,8 +28,6 @@ class ControlPanel(QWidget):
         self.start_button = QPushButton("Start")
         self.stop_button = QPushButton("Stop")
         self.camera_status = QLabel("Stopped")
-        self.model_status = QLabel("Idle")
-        self.device_status = QLabel("--")
         self.confidence_spin = QDoubleSpinBox()
         self.confidence_spin.setRange(0.0, 1.0)
         self.confidence_spin.setSingleStep(0.05)
@@ -97,10 +95,6 @@ class ControlPanel(QWidget):
         self.camera_status.setText(status)
         self.start_button.setEnabled(can_start)
         self.stop_button.setEnabled(can_stop)
-
-    def set_model_state(self, status: str, device: str = "--") -> None:
-        self.model_status.setText(status)
-        self.device_status.setText(device)
 
     def set_performance(self, metrics: PerformanceMetrics | None) -> None:
         if metrics is None:

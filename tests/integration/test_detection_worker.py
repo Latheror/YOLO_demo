@@ -83,7 +83,7 @@ def _stop_worker(qtbot: QtBot, thread: QThread, worker: DetectionWorker) -> None
     with qtbot.waitSignal(worker.finished, timeout=2000):
         worker.stop_requested.emit()
     qtbot.waitUntil(lambda: not thread.isRunning(), timeout=2000)
-    assert not thread.isRunning()
+    assert thread.wait(2000)
 
 
 def test_worker_starts_and_emits_frame_detections_and_metrics(qtbot: QtBot) -> None:
@@ -131,7 +131,7 @@ def test_worker_propagates_initialization_error_and_releases_camera(
     with qtbot.waitSignal(worker.finished, timeout=2000):
         pass
     qtbot.waitUntil(lambda: not thread.isRunning(), timeout=2000)
-    assert not thread.isRunning()
+    assert thread.wait(2000)
     assert any("camera unavailable" in error for error in errors)
     assert camera.closed
 
@@ -145,7 +145,7 @@ def test_worker_propagates_inference_error_and_stops(qtbot: QtBot) -> None:
     with qtbot.waitSignal(worker.finished, timeout=2000):
         pass
     qtbot.waitUntil(lambda: not thread.isRunning(), timeout=2000)
-    assert not thread.isRunning()
+    assert thread.wait(2000)
     assert any("inference failed" in error for error in errors)
     assert camera.closed
 
@@ -161,7 +161,7 @@ def test_worker_stop_waits_for_inference_then_releases_camera(qtbot: QtBot) -> N
     with qtbot.waitSignal(worker.finished, timeout=2000):
         pass
     qtbot.waitUntil(lambda: not thread.isRunning(), timeout=2000)
-    assert not thread.isRunning()
+    assert thread.wait(2000)
     assert camera.closed
 
 

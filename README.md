@@ -6,7 +6,7 @@ Windows desktop application for displaying live webcam frames and YOLO object de
 
 The Qt worker and desktop interface are implemented and tested. The application is ready for a local webcam test after installation.
 
-## Planned features
+## Features
 
 - Live webcam preview with aspect-ratio preservation.
 - COCO object detection with an Ultralytics YOLO model.

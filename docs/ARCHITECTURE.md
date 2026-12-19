@@ -53,4 +53,4 @@ The worker emits frames, `Detection` lists, `PerformanceMetrics`, status strings
 
 CUDA is selected only after three checks: Torch reports CUDA availability, a device name can be read and a tensor allocation followed by synchronization succeeds. If any check fails, the service selects CPU and exposes an explicit warning through `ComputeDevice.warning`.
 
-Widgets are intentionally not part of this stage. The future UI will consume these worker signals without accessing service internals.
+The implemented UI consumes these worker signals without accessing service internals. `MainWindow` owns one worker session at a time and schedules the finished `QThread` for deletion after its event loop stops.

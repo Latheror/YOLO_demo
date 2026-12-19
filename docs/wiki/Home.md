@@ -5,4 +5,4 @@
 - [Troubleshooting](Troubleshooting.md)
 - [Installation guide](../INSTALLATION.md)
 
-The wiki follows the implementation stages and will be expanded as each runtime component is added.
+The wiki documents the completed V1 runtime components and their boundaries. Use the installation guide for environment setup and the user guide for the desktop workflow.

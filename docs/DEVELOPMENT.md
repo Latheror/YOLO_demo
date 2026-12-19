@@ -23,12 +23,8 @@ ruff format .
 python -m mypy
 ```
 
-The application entry point will be exposed as `yolo-live` and `python -m yolo_live.main` once the UI implementation is added.
+The application entry points are `yolo-live` and `python -m yolo_live.main`.
 
 ## Implementation stages
 
-1. Initialize packaging and development tools.
-2. Implement domain models and services.
-3. Implement the single sequential Qt worker.
-4. Implement the desktop interface.
-5. Complete documentation and validate CPU/GPU execution.
+The initial implementation stages are complete. Changes should preserve the layered service boundaries, the single sequential Qt worker and the UI test seams. Use the final validation commands above before proposing a release.

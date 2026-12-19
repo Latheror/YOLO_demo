@@ -56,7 +56,7 @@ python -m pip install "torch==2.14.1" --index-url https://download.pytorch.org/w
 python -m pip install -e ".[dev]"
 ```
 
-CUDA support requires a compatible NVIDIA driver, a compatible PyTorch wheel and a supported GPU. The application will later verify CUDA by querying the device properties and running a small tensor operation; `torch.cuda.is_available()` alone is not treated as proof that inference is usable.
+CUDA support requires a compatible NVIDIA driver, a compatible PyTorch wheel and a supported GPU. At startup, the application verifies CUDA by querying the device properties and running a small tensor operation; `torch.cuda.is_available()` alone is not treated as proof that inference is usable.
 
 When the PyTorch/CUDA matrix changes, use the official selector at <https://pytorch.org/get-started/locally/> and keep the selected PyTorch version within the project constraint. Do not install a CUDA wheel with a different index without checking the resulting versions.
 
