@@ -9,6 +9,7 @@ from yolo_live.services.camera_service import (
     CameraNotOpenError,
     CameraOpenError,
     CameraReadError,
+    CameraReleaseError,
     CameraService,
 )
 
@@ -35,6 +36,18 @@ class FakeCapture:
     def set(self, property_id: int, value: float) -> bool:
         self.properties[property_id] = value
         return True
+
+
+class RetryReleaseCapture(FakeCapture):
+    def __init__(self) -> None:
+        super().__init__([])
+        self.release_attempts = 0
+
+    def release(self) -> None:
+        self.release_attempts += 1
+        if self.release_attempts == 1:
+            raise RuntimeError("temporary release failure")
+        super().release()
 
 
 def test_camera_service_opens_configures_and_reads() -> None:
@@ -86,3 +99,17 @@ def test_camera_service_reports_invalid_frame() -> None:
 
     with pytest.raises(CameraReadError, match="no valid frame"):
         service.read()
+
+
+def test_camera_service_retains_capture_after_release_failure() -> None:
+    capture = RetryReleaseCapture()
+    service = CameraService(capture_factory=lambda _index: capture)
+    service.open()
+
+    with pytest.raises(CameraReleaseError, match="temporary release failure"):
+        service.close()
+
+    assert service.is_open
+    service.close()
+    assert capture.released
+    assert not service.is_open

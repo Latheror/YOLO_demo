@@ -252,8 +252,6 @@ class DetectionService:
         y = max(0, min(frame_height - 1, floor(top)))
         right_edge = max(x + 1, min(frame_width, ceil(right)))
         bottom_edge = max(y + 1, min(frame_height, ceil(bottom)))
-        if right_edge > frame_width or bottom_edge > frame_height:
-            raise InferenceError("YOLO returned a bounding box outside the frame.")
         return Detection(
             class_name=cls._resolve_class_name(names, category),
             confidence=score,

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import ClassVar
 
 import numpy as np
+from PySide6.QtCore import QThread
 from PySide6.QtGui import QImage
 from pytestqt.qtbot import QtBot
 
@@ -69,6 +70,7 @@ def _wait_until_running(qtbot: QtBot, window: MainWindow) -> None:
 def _stop_window(qtbot: QtBot, window: MainWindow) -> None:
     window.control_panel.stop_button.click()
     qtbot.waitUntil(lambda: window._thread is None, timeout=2000)
+    qtbot.waitUntil(lambda: not window.findChildren(QThread), timeout=2000)
 
 
 def test_window_starts_in_a_clean_idle_state(qtbot: QtBot) -> None:
@@ -152,4 +154,5 @@ def test_window_supports_start_stop_start_and_close(qtbot: QtBot) -> None:
     assert len(cameras) == 2
     window.close()
     qtbot.waitUntil(lambda: not window.isVisible(), timeout=2000)
+    qtbot.waitUntil(lambda: not window.findChildren(QThread), timeout=2000)
     assert cameras[1].closed

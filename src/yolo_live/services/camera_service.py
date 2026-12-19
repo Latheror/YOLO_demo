@@ -80,7 +80,10 @@ class CameraService:
         """Open the configured webcam and request the target frame size."""
         if self.is_open:
             return
-        self._discard_capture()
+        try:
+            self._discard_capture()
+        except CameraReleaseError as error:
+            raise CameraOpenError(f"Unable to release the previous webcam: {error}") from error
         capture: CameraCapture | None = None
         try:
             capture = self._capture_factory(self._camera_index)
@@ -115,17 +118,21 @@ class CameraService:
     def close(self) -> None:
         """Release the webcam; calling this method repeatedly is safe."""
         capture = self._capture
-        self._capture = None
         if capture is None:
             return
-        self._release_capture(capture)
+        try:
+            self._release_capture(capture)
+        except CameraReleaseError:
+            self._capture = capture
+            raise
+        self._capture = None
 
     def _discard_capture(self) -> None:
         capture = self._capture
+        if capture is None:
+            return
+        self._release_capture(capture)
         self._capture = None
-        if capture is not None:
-            with suppress(CameraReleaseError):
-                self._release_capture(capture)
 
     @staticmethod
     def _release_capture(capture: CameraCapture) -> None:
